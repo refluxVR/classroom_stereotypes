@@ -1862,7 +1862,14 @@ async function start(){
  g.useProgram(main);g.uniform1i(uniform(main,'surfaces'),24)
  const names=['atlas','stone','grain','prints','trees','waterMap','soil','barkImage','school','matter','botany',...Array(14).fill('slice')]
  async function upload(name,i){
- let im=new Image();im.src=assets[i];await im.decode();assets[i]=null
+ let im=new Image();
+ im.src=assets[i];
+ try { await im.decode(); } catch(e) {
+  console.error("Asset failed:", i, assets[i], e);
+  document.getElementById("err").textContent += "Asset "+i+" failed\n";
+  return;
+ }
+ assets[i]=null
  if(i>=11){
   g.activeTexture(g.TEXTURE0+24)
   g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE)
