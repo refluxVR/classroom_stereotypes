@@ -11,6 +11,7 @@ button{position:fixed;right:6%;bottom:12%;background:#14141087;border:1px solid 
 #jumpButton{top:10%;bottom:auto;font-size:12px}
 @media(max-width:780px){#prompt{font-size:11px;max-width:94vw;white-space:normal;border-radius:9px}}
 </style><canvas id="screenGL"></canvas><aside id="hud"><span id="dot"></span>REC　<span id="tc">00:00:00</span><span id="batt"></span></aside><div id="prompt">点击进入　·　WASD 行走　·　按住 C 蹲下　·　J / K 找粉笔　·　E 拿放　·　按住左键写字　·　F2 纸飞机</div><div id="diag" hidden style="position:absolute;left:4%;bottom:5%;background:#060908ad;padding:10px 14px;line-height:1.7;font-size:13px;white-space:pre-line;pointer-events:none"></div><div id="bench" hidden></div><div id="reticle"></div><div id="actionHint" hidden></div><button id="useButton" hidden></button><button id="jumpButton" hidden>换位置</button><div id="err"></div>
+<button id="vrButton" style="position:fixed;left:50%;bottom:8%;transform:translateX(-50%);background:#1a6b4a;border:1px solid #fff6;color:#fff;border-radius:28px;padding:14px 28px;font:15px system-ui;z-index:20;display:none">进入 VR</button>
 <script>
 window.onerror=(msg,url,line)=>document.getElementById('err').textContent=msg+' '+line;
 // Sound is optional. A rejected AudioContext or a DSP error must never stop animation.
@@ -3394,5 +3395,5 @@ frame = function(t) {
 };
 
 start().catch(e=>document.getElementById('err').textContent=e.message)
-</script><button id="vrButton" style="position:fixed;left:50%;bottom:8%;transform:translateX(-50%);background:#1a6b4a;border:1px solid #fff6;color:#fff;border-radius:28px;padding:14px 28px;font:15px system-ui;z-index:20;display:none">进入 VR</button>
+</script>
 </html>
