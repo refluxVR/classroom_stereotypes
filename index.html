@@ -1865,7 +1865,7 @@ async function start(){
  let im=new Image();
  im.src=assets[i];
  try { await im.decode(); } catch(e) {
-  console.error("Asset failed:", i, assets[i], e);
+  console.error("Asset load failed", i, assets[i], e);
   document.getElementById("err").textContent += "Asset "+i+" failed\n";
   return;
  }
@@ -3019,7 +3019,50 @@ function makeProps(){
 }
 
 
-const assets=["assets/00.webp", "assets/01.jpg", "assets/02.jpg", "assets/03.jpg", "assets/04.webp", "assets/05.webp", "assets/06.jpg", "assets/07.jpg", "assets/08.jpg", "assets/09.webp", "assets/10.webp", "assets/11.jpg", "assets/12.jpg", "assets/13.jpg", "assets/14.jpg", "assets/15.jpg", "assets/16.jpg", "assets/17.jpg", "assets/18.jpg", "assets/19.jpg", "assets/20.jpg", "assets/21.jpg", "assets/22.jpg", "assets/23.jpg", "assets/24.jpg"];a.index++;a.skip=4
+const assets=["assets/00.webp", "assets/01.jpg", "assets/02.jpg", "assets/03.jpg", "assets/04.webp", "assets/05.webp", "assets/06.jpg", "assets/07.jpg", "assets/08.jpg", "assets/09.webp", "assets/10.webp", "assets/11.jpg", "assets/12.jpg", "assets/13.jpg", "assets/14.jpg", "assets/15.jpg", "assets/16.jpg", "assets/17.jpg", "assets/18.jpg", "assets/19.jpg", "assets/20.jpg", "assets/21.jpg", "assets/22.jpg", "assets/23.jpg", "assets/24.jpg"];
+
+let x=1.04,z=4.26,yaw=-.388,pitch=-.19,t0=performance.now(),keys={},phase=0,speed=0,level=1.54,drag=null,joy=null
+const hud=document.getElementById('hud'),tc=document.getElementById('tc')
+const diagnostics=document.getElementById('diag')
+let lean=0,steps=0,wetSteps=0,down={},msgTimer
+function notify(txt){hint.textContent=txt;hint.hidden=false;clearTimeout(msgTimer);msgTimer=setTimeout(()=>hint.hidden=true,1500)}
+let touch=matchMedia('(pointer:coarse)').matches
+if(touch)hint.textContent='左侧行走　·　右侧转头或书写　·　换位置找粉笔和纸飞机'
+let movingUntil=0;function look(dx,dy){if(trial)return;if(writing&&play.hand&&play.aim(sight()).board){dx*=.55;dy*=.55}if(dx||dy)movingUntil=performance.now()+900;yaw+=dx*.0026;pitch=Math.max(-1.56,Math.min(1.56,pitch-dy*.0026));markNow()}
+// Time presented rAF intervals, not the duration of submitting WebGL commands.
+const meterPanel=document.getElementById('bench')
+const itinerary=[['后排',1.04,4.26,-.388,-.19,1.53],['讲台',-1.4,-4.27,2.844,-.169,1.7],['球场',-3.35,-.46,-1.576,-.088,1.53],['积水',.227,1.041,-.95,-.804,1.53]]
+let trial=null
+function finishTrial(result){
+ ;[x,z,yaw,pitch,locked,budget,quality,clay,pools,gi,liveBounce,mode,sunPower,skyPower,manual,exposure,speed,bank,lean,frameAverage,forceLight,diagnostics.hidden,hud.hidden]=trial.saved
+ trial=null;prevFlux=-Infinity;drag=joy=null;keys={};down={}
+ canvas.style.objectFit=''
+ meterPanel.hidden=!result
+ if(result)meterPanel.textContent=result
+}
+function toggleTrial(){
+ if(trial)return finishTrial('')
+ if(!meterPanel.hidden){meterPanel.hidden=true;return}
+ if(!frames)return
+ trial={index:0,skip:5,last:0,samples:[],rows:[],saved:[x,z,yaw,pitch,locked,budget,quality,clay,pools,gi,liveBounce,mode,sunPower,skyPower,manual,exposure,speed,bank,lean,frameAverage,forceLight,diagnostics.hidden,hud.hidden]}
+ locked=true;budget=false;quality=pools=gi=liveBounce=mode=manual=1;clay=speed=lean=bank=0;sunPower=1.08;prevFlux=-Infinity
+ canvas.style.objectFit='contain'
+ diagnostics.hidden=hud.hidden=hint.hidden=true
+ meterPanel.hidden=false
+}
+function stepTrial(t,dt){
+ let a=trial
+ if(document.hidden){a.skip=5;return}
+ if(a.skip>0)a.skip--
+ else if(t>a.last){
+  let q=a.samples
+  q.push(t-a.last)
+  let elapsed=q.reduce((s,v)=>s+v,0)
+  if((elapsed>=2600&&q.length>=8)||q.length>=240){
+   q.sort((x,y)=>x-y)
+   let at=p=>q[Math.ceil(p*q.length)-1].toFixed(1)
+   a.rows.push(itinerary[a.index][0]+'　'+(q.length*1000/elapsed).toFixed(1)+' fps　'+at(.5)+' / '+at(.95)+' ms')
+   a.samples=[];a.index++;a.skip=4
    if(a.index===itinerary.length)return finishTrial(['1280 × 720　·　高画质　·　'+(floating?'HDR 16F':'RGBA8'),'平均帧率　·　帧间隔中位数 / P95',...a.rows,'F8 或 Esc 关闭'].join('\n'))
   }
  }
